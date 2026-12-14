@@ -1,49 +1,53 @@
-# Phaser 3 Webpack Project Template
+# Playable Resume
 
-A Phaser 3 project template with ES6 support via [Babel 7](https://babeljs.io/) and [Webpack 4](https://webpack.js.org/) that includes hot-reloading for development and production-ready builds.
+Thomas McDonald's resume as a side-scrolling platformer. You play through five career stages, collect the skills and coursework behind each one, read the impact logs on in-world terminals, and fight two bosses: **The 14-Hour Build** and **The External Scan**. A **Resume** button is always on screen for anyone who just wants the plain resume.
 
-This has been updated for Phaser 3.50.0 version and above.
+| Stage | Setting | Unlocks |
+|---|---|---|
+| 1 · UCCS | Campus under Pikes Peak · 13 courses · OhSillyScope | Double jump |
+| 2 · Samtec | Factory floor at dusk, conveyors | Charge swing |
+| 3 · NASA KSC | Launch coast at sunset, ends in a rocket launch | Dash |
+| 4 · Jacobs @ KSC | Legacy build hall at night · boss: The 14-Hour Build | Faster swings |
+| 5 · Gluwa | The cloud, with an AI-agent crew · boss: The External Scan | — |
 
-Loading images via JavaScript module `import` is also supported, although not recommended.
+## Running it
 
-## Requirements
+There is no build step. The site in `docs/` is plain ES modules with a vendored copy of Phaser 3.90, so GitHub Pages serves that folder as-is.
 
-[Node.js](https://nodejs.org) is required to install dependencies and run scripts via `npm`.
+```sh
+npm start          # zero-dependency static server → http://localhost:8080
+npm run check      # validate level maps against the resume content
+npm run levels     # same, and print every map with a column ruler
+```
 
-## Available Commands
+Any static server pointed at `docs/` also works.
 
-| Command | Description |
-|---------|-------------|
-| `npm install` | Install project dependencies |
-| `npm start` | Build project and open web server running project |
-| `npm run build` | Builds code bundle with production settings (minification, uglification, etc..) |
+## Editing content
 
-## Writing Code
+- **Resume text** lives in [`docs/js/data/resume.js`](docs/js/data/resume.js). The skill tree, terminals, pickups, and the plain recruiter view all render from it.
+- **Levels** are ASCII maps in [`docs/js/data/stages.js`](docs/js/data/stages.js). A legend at the top of the file lists every character. Skill pickups (`s`), terminals (`T`), NPCs (`N`) and signs (`i`) are filled left-to-right from each stage's lists, so run `npm run check` after editing to confirm the counts still match.
 
-After cloning the repo, run `npm install` from your project directory. Then, you can start the local development server by running `npm start`.
+## Layout
 
-After starting the development server with `npm start`, you can edit any files in the `src` folder and webpack will automatically recompile and reload your server (available at `http://localhost:8080` by default).
+```
+docs/
+  index.html, css/style.css     page shell and HTML UI (HUD, dialog, menus, resume view)
+  js/main.js                    Phaser config and scene list
+  js/scenes/                    Boot, Title, Stage (level builder and game loop), End
+  js/entities/                  Player, enemies, bosses
+  js/gfx/                       procedural pixel art: tiles, sprites, parallax backdrops, FX
+  js/audio.js                   Web Audio synth: SFX and a chiptune sequencer
+  js/ui.js                      DOM overlay: HUD, dialog, terminals, skill tree, resume
+  assets/player/                hand-drawn character sprite sheets
+  vendor/phaser.min.js          Phaser 3.90.0
+art/                            Aseprite source for the character
+scripts/                        dev server and level checker
+```
 
-## Customizing the Template
+### Debug URL flags
 
-### Babel
+`?stage=4` jumps to a stage · `&x=120` spawns at a column · `&boss=1` spawns at the boss arena · `&god` makes you invulnerable · `&debug=1` shows physics bodies · `&shot` skips cards and intro dialogs · `?end` opens the ending screen.
 
-You can write modern ES6+ JavaScript and Babel will transpile it to a version of JavaScript that you want your project to support. The targeted browsers are set in the `.babelrc` file and the default currently targets all browsers with total usage over "0.25%" but excludes IE11 and Opera Mini.
+## Controls
 
- ```
-"browsers": [
-  ">0.25%",
-  "not ie 11",
-  "not op_mini all"
-]
- ```
-
-### Webpack
-
-If you want to customize your build, such as adding a new webpack loader or plugin (i.e. for loading CSS or fonts), you can modify the `webpack/base.js` file for cross-project changes, or you can modify and/or create new configuration files and target them in specific npm tasks inside of `package.json'.
-
-## Deploying Code
-
-After you run the `npm run build` command, your code will be built into a single bundle located at `dist/bundle.min.js` along with any other assets you project depended. 
-
-If you put the contents of the `dist` folder in a publicly-accessible location (say something like `http://mycoolserver.com`), you should be able to open `http://mycoolserver.com/index.html` and play your game.
+← → or A/D to move · Space/Z to jump · X/J to swing (hold to charge once unlocked) · Shift/C to dash · E to read or talk · ↓ + Jump drops through platforms · Esc to pause · K for the skill tree · R for the resume · M to mute. Gamepads work, and touch devices get on-screen buttons.
